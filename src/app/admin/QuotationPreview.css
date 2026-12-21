@@ -54,6 +54,30 @@
   margin-bottom: 20px;
 }
 
+.preview-message,
+.preview-empty-state {
+  max-width: 210mm;
+  margin: 24px auto;
+  padding: 20px 24px;
+  border: 1px solid var(--sand-border);
+  border-radius: 4px;
+  background: var(--white);
+  color: var(--text-dark);
+  font-family: var(--font-serif);
+}
+
+.preview-message {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.preview-empty-state {
+  box-sizing: border-box;
+  width: 210mm;
+}
+
 .preview-mode .action-bar {
   background: var(--white);
   padding: 14px 24px;

@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState, useCallback } from "react";
 import { useNavigate, useParams, useLocation } from "react-router-dom";
 import { supabase } from "../../lib/supabaseClient";
+import { getCachedItems, setCachedItems } from "../../lib/itemsCache";
 import { getNextQuotationNumber } from "../../components/quotationUtils";
 import {
   Save,
@@ -194,25 +195,32 @@ export default function CreateQuotationUser() {
       }
 
       try {
-        const savedCache = localStorage.getItem("erp_master_items");
-        if (savedCache) {
-          const parsedCache = JSON.parse(savedCache);
-          globalItemsCache = parsedCache;
+        const savedCache = await getCachedItems();
+        if (savedCache?.length > 0) {
+          globalItemsCache = savedCache;
           if (isMounted) {
-            setItemsMaster(parsedCache);
+            setItemsMaster(savedCache);
             setIsLoadingItems(false);
           }
         }
-      } catch {
-        console.warn("Local cache empty");
+      } catch (error) {
+        console.warn("Unable to read the master item cache:", error);
       }
 
       try {
-        const { count } = await supabase
+        const { count, error: countError } = await supabase
           .from("items")
           .select("*", { count: "exact", head: true });
 
-        if (!count) return;
+        if (countError) throw countError;
+        if (!count) {
+          globalItemsCache = [];
+          if (isMounted) {
+            setItemsMaster([]);
+            setIsLoadingItems(false);
+          }
+          return;
+        }
 
         let allItems = [];
         const stepSize = 10000;
@@ -229,7 +237,8 @@ export default function CreateQuotationUser() {
 
         const results = await Promise.all(fetchPromises);
         results.forEach((res) => {
-          if (res.data) allItems.push(...res.data);
+          if (res.error) throw res.error;
+          allItems.push(...(res.data || []));
         });
 
         const cleanedItems = allItems.map((item) => ({
@@ -254,15 +263,13 @@ export default function CreateQuotationUser() {
         }
 
         try {
-          localStorage.setItem(
-            "erp_master_items",
-            JSON.stringify(cleanedItems),
-          );
-        } catch {
-          // ignore quota limits
+          await setCachedItems(cleanedItems);
+        } catch (cacheError) {
+          console.warn("Unable to cache master items in IndexedDB:", cacheError);
         }
       } catch (err) {
-        console.error("Background fetch failed", err);
+        console.error("Unable to load master items:", err);
+        if (isMounted) setIsLoadingItems(false);
       }
     }
 
@@ -288,6 +295,12 @@ export default function CreateQuotationUser() {
     if (!signatoryId) return alert("Please select an Authorised Signatory.");
     if (isLoadingItems)
       return alert("Please wait for items to load completely.");
+
+    const quotationItems = items.filter(
+      (item) => Boolean(item.description?.trim()),
+    );
+    if (quotationItems.length === 0)
+      return alert("Add at least one item before previewing the quotation.");
 
     // Calculate accurate taxes for preview
     const selectedComp = companies.find((c) => c.id === companyId);
@@ -321,9 +334,7 @@ export default function CreateQuotationUser() {
         notes: notes,
         revision_no: isReviseMode ? currentRevisionNo + 1 : currentRevisionNo,
       },
-      items: items.filter(
-        (item) => item.description && item.description.trim() !== "",
-      ),
+      items: quotationItems,
     };
 
     setPreviewDraftData(draft); // This opens the modal!
@@ -458,7 +469,7 @@ export default function CreateQuotationUser() {
       }
 
       const itemsToInsert = items
-        .filter((i) => i.description.trim() !== "")
+        .filter((i) => Boolean(i.description?.trim()))
         .map((item) => ({
           quotation_id: finalId,
           item_code: item.item_code || null,

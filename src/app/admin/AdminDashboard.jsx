@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { supabase } from "../../lib/supabaseClient";
+import { getCachedItems, setCachedItems } from "../../lib/itemsCache";
 import { TrendingUp, FileText, CheckCircle } from "lucide-react";
 import styles from "./AdminDashboard.module.css";
 
@@ -14,22 +15,23 @@ export default function AdminDashboard() {
   const [loading, setLoading] = useState(true);
 
   // ========================================================
-  // 🚀 SILENT PRE-FETCHER: Loads 41k items invisibly on login
+  // Prefetch the master list into IndexedDB for quotation creation.
   // ========================================================
   useEffect(() => {
     async function prefetchItems() {
       try {
-        const existingCache = localStorage.getItem("erp_master_items");
-        if (existingCache) {
+        const existingCache = await getCachedItems();
+        if (existingCache?.length > 0) {
           console.log("✅ Items already in cache, skipping prefetch.");
           return;
         }
 
-        console.log("⏳ Secretly downloading items in background...");
-        const { count } = await supabase
+        console.log("⏳ Downloading master items in the background...");
+        const { count, error: countError } = await supabase
           .from("items")
           .select("*", { count: "exact", head: true });
 
+        if (countError) throw countError;
         if (!count) return;
 
         let allItems = [];
@@ -47,7 +49,8 @@ export default function AdminDashboard() {
 
         const results = await Promise.all(fetchPromises);
         results.forEach((res) => {
-          if (res.data) allItems.push(...res.data);
+          if (res.error) throw res.error;
+          allItems.push(...(res.data || []));
         });
 
         const cleanedItems = [];
@@ -69,14 +72,13 @@ export default function AdminDashboard() {
           });
         }
 
-        localStorage.setItem("erp_master_items", JSON.stringify(cleanedItems));
-        console.log("🚀 BOOM! Items secretly cached and ready!");
+        await setCachedItems(cleanedItems);
+        console.log("Master items cached and ready.");
       } catch (e) {
-        console.warn("Silent prefetch failed: ", e);
+        console.warn("Master item prefetch failed:", e);
       }
     }
 
-    // Give the dashboard 1 second to render before starting the heavy download
     const timer = setTimeout(() => {
       prefetchItems();
     }, 1000);

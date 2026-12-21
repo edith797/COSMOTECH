@@ -21,6 +21,7 @@ export default function QuotationPreview({
   const [settings, setSettings] = useState(null);
   const [signatory, setSignatory] = useState(null);
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState("");
 
   // Inject Libre Baskerville from Google Fonts
   useEffect(() => {
@@ -36,15 +37,18 @@ export default function QuotationPreview({
     async function loadData() {
       try {
         setLoading(true);
+        setLoadError("");
 
-        const { data: s } = await supabase
+        const { data: s, error: settingsError } = await supabase
           .from("system_settings")
           .select("*")
           .maybeSingle();
+        if (settingsError)
+          console.warn("Unable to load quotation settings:", settingsError);
         setSettings(
           s || {
             company_name: "COSMOTECH ENGINEERS & TRADELINES",
-            address: "Address Line Here",
+            company_address: "Address Line Here",
             phone: "Phone Number",
             email: "Email Address",
           }
@@ -52,21 +56,23 @@ export default function QuotationPreview({
 
         if (isPreviewMode) {
           setQuotation(draftData.quotation);
-          setItems(draftData.items);
+          setItems(Array.isArray(draftData.items) ? draftData.items : []);
 
-          const { data: c } = await supabase
+          const { data: c, error: companyError } = await supabase
             .from("companies")
             .select("*")
             .eq("id", draftData.quotation.company_id)
             .single();
+          if (companyError) throw companyError;
           setCompany(c);
 
           if (draftData.quotation.authorised_signatory_id) {
-            const { data: emp } = await supabase
+            const { data: emp, error: signatoryError } = await supabase
               .from("employees")
               .select("*")
               .eq("id", draftData.quotation.authorised_signatory_id)
               .single();
+            if (signatoryError) throw signatoryError;
             setSignatory(emp);
           }
         } else if (id) {
@@ -78,33 +84,35 @@ export default function QuotationPreview({
           if (qErr) throw qErr;
           setQuotation(q);
 
-          const { data: c } = await supabase
+          const { data: c, error: companyError } = await supabase
             .from("companies")
             .select("*")
             .eq("id", q.company_id)
             .single();
+          if (companyError) throw companyError;
           setCompany(c);
 
           if (q.authorised_signatory_id) {
-            const { data: emp } = await supabase
+            const { data: emp, error: signatoryError } = await supabase
               .from("employees")
               .select("*")
               .eq("id", q.authorised_signatory_id)
               .single();
+            if (signatoryError) throw signatoryError;
             setSignatory(emp);
           }
 
-          // ✅ Guaranteed correct item order
-          const { data: qi } = await supabase
+          const { data: qi, error: itemsError } = await supabase
             .from("quotation_items")
             .select("*")
             .eq("quotation_id", id)
             .order("id", { ascending: true });
+          if (itemsError) throw itemsError;
           setItems(qi || []);
         }
       } catch (err) {
-        console.error(err);
-        alert("Error loading data");
+        console.error("Error loading quotation preview:", err);
+        setLoadError(err instanceof Error ? err.message : String(err));
       } finally {
         setLoading(false);
       }
@@ -145,6 +153,16 @@ export default function QuotationPreview({
   }
 
   if (loading) return <div className="loading-screen">Loading...</div>;
+  if (loadError) {
+    return (
+      <div className="preview-message" role="alert">
+        <p>Unable to load this quotation: {loadError}</p>
+        <button className="btn btn-back" onClick={handleGoBack}>
+          ← Back
+        </button>
+      </div>
+    );
+  }
   if (!quotation) return <div className="loading-screen">No Data Found</div>;
 
   return (
@@ -190,7 +208,12 @@ export default function QuotationPreview({
       </div>
 
       <div id="quotation-container-full">
-        {pages.map((pageItems, pageIndex) => {
+        {pages.length === 0 ? (
+          <div className="preview-empty-state" role="status">
+            No quotation items were found. If this is a draft preview, go back
+            and add at least one item.
+          </div>
+        ) : pages.map((pageItems, pageIndex) => {
           const isLastPage = pageIndex === pages.length - 1;
           const isFirstPage = pageIndex === 0;
 
@@ -205,7 +228,7 @@ export default function QuotationPreview({
                 <div className="header-top-grid">
                   <div className="header-brand">
                     <div className="logo-box">
-                      {settings.company_logo_url ? (
+                      {settings?.company_logo_url ? (
                         <img src={settings.company_logo_url} alt="Logo" />
                       ) : (
                         <span className="no-logo">LOGO</span>

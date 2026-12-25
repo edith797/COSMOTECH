@@ -13,6 +13,7 @@ import CreateQuotation from "./app/admin/CreateQuotation";
 import QuotationPreview from "./app/admin/QuotationPreview";
 import SystemSettings from "./app/admin/SystemSettings";
 import UserManagement from "./app/admin/UserManagement";
+import Backup from "./app/admin/Backup";
 
 // ================= USER =================
 import UserLayout from "./app/users/UserLayout";
@@ -73,6 +74,7 @@ export default function App() {
             {/* Settings & Users */}
             <Route path="users" element={<UserManagement />} />
             <Route path="settings" element={<SystemSettings />} />
+            <Route path="backup" element={<Backup />} />
           </Route>
         )}
 

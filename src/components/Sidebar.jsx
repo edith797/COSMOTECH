@@ -4,6 +4,7 @@ import { supabase } from "../lib/supabaseClient";
 import {
   LayoutDashboard,
   Building2,
+  DatabaseBackup,
   FileText,
   LogOut,
   ChevronLeft,
@@ -106,6 +107,14 @@ export default function Sidebar({ isOpen, toggle }) {
             label="All Quotations"
             isOpen={isOpen}
             active={isActive("/admin/quotations")}
+            onClick={() => setIsMobileOpen(false)}
+          />
+          <SidebarLink
+            to="/admin/backup"
+            icon={<DatabaseBackup size={20} />}
+            label="Backup"
+            isOpen={isOpen}
+            active={isActive("/admin/backup")}
             onClick={() => setIsMobileOpen(false)}
           />
         </nav>

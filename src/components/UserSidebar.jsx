@@ -9,7 +9,7 @@ import {
   Menu,
   X,
 } from "lucide-react";
-import "./UserSidebar.css";
+import "./Sidebar.css";
 
 export default function UserSidebar() {
   const navigate = useNavigate();
@@ -27,7 +27,9 @@ export default function UserSidebar() {
   return (
     <>
       {/* 📱 Mobile Toggle Button */}
-      <button onClick={toggleMobile} className="mobile-toggle-btn">
+      <button onClick={toggleMobile} className="mobile-toggle-btn"
+        aria-label={isMobileOpen ? "Close menu" : "Open menu"}
+      >
         {isMobileOpen ? <X size={24} /> : <Menu size={24} />}
       </button>
 
@@ -40,26 +42,22 @@ export default function UserSidebar() {
       )}
 
       {/* 🧊 Sidebar */}
-      <aside className={`sidebar-container ${isMobileOpen ? "open" : ""}`}>
+      <aside className={`sidebar-container ${isMobileOpen ? "mobile-open" : ""}`}>
         {/* Header */}
-        <div
-          style={{ padding: "20px", marginTop: isMobileOpen ? "40px" : "0" }}
-        >
-          <h2
-            style={{
-              color: "#ffffff",
-              margin: 0,
-              fontSize: "20px",
-              fontWeight: "800",
-              letterSpacing: "1px",
-            }}
-          >
-            COSMOTECH
-          </h2>
+        <div className="sidebar-header">
+          <div className="brand-zone">
+            <img
+              src="/company-logo-small.webp"
+              alt="Cosmotech Logo"
+              className="brand-logo"
+              onError={(e) => (e.target.style.display = "none")}
+            />
+            <h2 className="brand-text">COSMOTECH</h2>
+          </div>
         </div>
 
         {/* Navigation */}
-        <nav style={{ flex: 1, marginTop: "10px" }}>
+        <nav className="sidebar-nav">
           <SidebarLink
             to="/user/dashboard"
             icon={<LayoutDashboard size={20} />}
@@ -86,26 +84,10 @@ export default function UserSidebar() {
         </nav>
 
         {/* Logout */}
-        <div style={{ padding: "20px" }}>
-          <button
-            onClick={logout}
-            style={{
-              display: "flex",
-              alignItems: "center",
-              background: "transparent",
-              border: "none",
-              color: "#9ca3af",
-              cursor: "pointer",
-              fontSize: "15px",
-              fontWeight: "500",
-              width: "100%",
-              transition: "color 0.2s",
-            }}
-            onMouseOver={(e) => (e.currentTarget.style.color = "#ef4444")}
-            onMouseOut={(e) => (e.currentTarget.style.color = "#9ca3af")}
-          >
+        <div className="sidebar-footer">
+          <button onClick={logout} className="logout-btn">
             <LogOut size={20} />
-            <span style={{ marginLeft: "12px" }}>Logout</span>
+            <span className="sidebar-label">Logout</span>
           </button>
         </div>
       </aside>
@@ -119,20 +101,12 @@ function SidebarLink({ to, icon, label, active, onClick }) {
     <Link
       to={to}
       onClick={onClick}
-      style={{
-        display: "flex",
-        alignItems: "center",
-        padding: "12px 20px",
-        textDecoration: "none",
-        fontWeight: active ? "600" : "500",
-        color: active ? "#ffffff" : "#9ca3af",
-        background: active ? "rgba(255, 255, 255, 0.06)" : "transparent",
-        borderLeft: active ? "3px solid #ffffff" : "3px solid transparent",
-        transition: "all 0.2s ease-in-out",
-      }}
+      title={label}
+      aria-current={active ? "page" : undefined}
+      className={`sidebar-link ${active ? "active" : ""}`}
     >
       {icon}
-      <span style={{ marginLeft: "12px" }}>{label}</span>
+      <span className="sidebar-label">{label}</span>
     </Link>
   );
 }

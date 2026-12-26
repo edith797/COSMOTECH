@@ -1,47 +1,46 @@
-/* src/app/admin/AdminLayout.css */
-
+/* Shared by the admin and user areas.
+   Keep .main-content free of position/transform: printing a quotation places
+   it relative to the page. */
 .admin-layout {
   display: flex;
   height: 100vh;
   overflow: hidden;
-  /* Apply your new professional font globally to the layout */
-  font-family: "Inter", "Helvetica Neue", Helvetica, Arial, sans-serif;
+  font-family: var(--ui-font);
 }
 
 .sidebar-wrapper {
-  transition: width 0.3s ease-in-out;
+  transition: width 0.25s ease;
   flex-shrink: 0;
   height: 100%;
 }
 
-/* Desktop Widths */
 .sidebar-wrapper.open {
-  width: 240px;
+  width: 248px;
 }
 
 .sidebar-wrapper.closed {
-  width: 70px;
+  width: 72px;
 }
 
 .main-content {
   flex: 1;
-  padding: 32px; /* A bit more breathing room for a premium feel */
-  background-color: #f1f5f9; /* ✅ Clean, light Slate background instead of muddy grey */
+  min-width: 0;
+  padding: 32px;
+  box-sizing: border-box;
+  background-color: var(--ui-page);
   overflow-y: auto;
-  color: #2e3e63; /* Dark slate text for high readability */
+  color: var(--ui-text);
 }
 
-/* ✅ CRITICAL FIX FOR MOBILE */
 @media (max-width: 768px) {
   .sidebar-wrapper,
   .sidebar-wrapper.open,
   .sidebar-wrapper.closed {
-    width: 0 !important; /* Wrapper takes NO space on mobile */
+    width: 0;
   }
 
+  /* Room for the floating menu button */
   .main-content {
-    padding: 20px; /* Adjusted padding for mobile screens */
-    /* Ensure content isn't hidden under the floating mobile hamburger menu */
-    padding-top: 60px;
+    padding: 72px 16px 24px;
   }
 }

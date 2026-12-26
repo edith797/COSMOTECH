@@ -42,23 +42,15 @@ export default function AllQuotations() {
       try {
         setLoading(true);
 
-        const { data: empData } = await supabase
-          .from("employees")
-          .select("user_id, full_name")
-          .not("user_id", "is", null);
-
-        const lookup = {};
-        const empList = empData || [];
-        empList.forEach((e) => {
-          if (e.user_id) lookup[e.user_id] = e.full_name;
-        });
-        setEmployees(empList);
-        setEmployeeLookup(lookup);
-
-        const { data, error } = await supabase
-          .from("quotations")
-          .select(
-            `
+        const [{ data: empData }, { data, error }] = await Promise.all([
+          supabase
+            .from("employees")
+            .select("user_id, full_name")
+            .not("user_id", "is", null),
+          supabase
+            .from("quotations")
+            .select(
+              `
             id,
             quotation_number,
             quotation_date,
@@ -69,8 +61,17 @@ export default function AllQuotations() {
             is_latest,
             companies ( company_name )
           `,
-          )
-          .order("created_at", { ascending: false });
+            )
+            .order("created_at", { ascending: false }),
+        ]);
+
+        const lookup = {};
+        const empList = empData || [];
+        empList.forEach((e) => {
+          if (e.user_id) lookup[e.user_id] = e.full_name;
+        });
+        setEmployees(empList);
+        setEmployeeLookup(lookup);
 
         if (error) throw error;
         setQuotes(data || []);
@@ -161,20 +162,20 @@ export default function AllQuotations() {
   const getStatusColor = (status) => {
     switch (status) {
       case "APPROVED":
-        return "#10B981";
+        return "#047857";
       case "REJECTED":
-        return "#EF4444";
+        return "#b91c1c";
       default:
-        return "#F59E0B";
+        return "#b45309";
     }
   };
 
   return (
     <div className={styles.container}>
-      <div className={styles.header}>
+      <div className="page-banner">
         <div>
-          <h1 className={styles.title}>All Quotations</h1>
-          <p className={styles.subtitle}>
+          <h1>All Quotations</h1>
+          <p>
             View and manage all sales quotations (History included)
           </p>
         </div>
@@ -271,7 +272,7 @@ export default function AllQuotations() {
                   <th className={styles.th}>Created By</th>
                   <th className={styles.th}>Company</th>
                   <th className={styles.th}>Date</th>
-                  <th className={styles.th}>Total</th>
+                  <th className={`${styles.th} ${styles.num}`}>Total</th>
                   <th className={styles.th}>Status</th>
                   <th className={styles.th} style={{ textAlign: "right" }}>
                     Actions
@@ -322,9 +323,9 @@ export default function AllQuotations() {
                             {!q.is_latest && (
                               <span
                                 style={{
-                                  fontSize: "9px",
+                                  fontSize: "10px",
                                   backgroundColor: "#fffbeb",
-                                  color: "#d97706",
+                                  color: "#b45309",
                                   padding: "3px 6px",
                                   borderRadius: "4px",
                                   border: "1px solid #fde68a",
@@ -358,8 +359,8 @@ export default function AllQuotations() {
                         {new Date(q.quotation_date).toLocaleDateString("en-IN")}
                       </td>
                       <td
-                        className={styles.td}
-                        style={{ fontWeight: 700, color: "#0f172a" }}
+                        className={`${styles.td} ${styles.num}`}
+                        style={{ fontWeight: 600, color: "#0f172a" }}
                       >
                         ₹ {Number(q.total_amount).toLocaleString("en-IN")}
                       </td>
@@ -380,6 +381,8 @@ export default function AllQuotations() {
                               handleStatusChange(e, q.id, e.target.value)
                             }
                             disabled={!q.is_latest}
+                            aria-label={`Status of ${q.quotation_number}`}
+                            className={styles.statusSelect}
                             style={{
                               padding: "6px 10px",
                               borderRadius: "20px",
@@ -396,7 +399,6 @@ export default function AllQuotations() {
                                 ? `${getStatusColor(q.status)}15`
                                 : "#f8fafc",
                               cursor: q.is_latest ? "pointer" : "not-allowed",
-                              outline: "none",
                               appearance: "none",
                               textAlign: "center",
                             }}
@@ -422,30 +424,30 @@ export default function AllQuotations() {
                               }}
                               title="Edit Quotation"
                             >
-                              <Edit size={16} color="#3b82f6" />
+                              <Edit size={16} />
                             </button>
                           )}
 
                           {/* ✅ 2. CREATE REVISION (FilePlus - Creates new record, only if rev < 1) */}
                           {q.is_latest && q.revision_no < 1 && (
                             <button
-                              className={styles.actionBtn}
+                              className={`${styles.actionBtn} ${styles.reviseBtn}`}
                               onClick={(e) => {
                                 e.stopPropagation();
                                 navigate(`/admin/quotations/revise/${q.id}`);
                               }}
                               title="Create New Revision"
                             >
-                              <FilePlus size={16} color="#8b5cf6" />
+                              <FilePlus size={16} />
                             </button>
                           )}
 
                           <button
-                            className={styles.actionBtn}
+                            className={`${styles.actionBtn} ${styles.dangerBtn}`}
                             onClick={(e) => handleDelete(e, q.id)}
                             title="Delete Quotation"
                           >
-                            <Trash2 size={16} color="#ef4444" />
+                            <Trash2 size={16} />
                           </button>
                         </div>
                       </td>

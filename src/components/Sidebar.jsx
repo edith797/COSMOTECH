@@ -32,7 +32,9 @@ export default function Sidebar({ isOpen, toggle }) {
   return (
     <>
       {/* 📱 MOBILE TOGGLE BUTTON */}
-      <button onClick={toggleMobile} className="mobile-toggle-btn">
+      <button onClick={toggleMobile} className="mobile-toggle-btn"
+        aria-label={isMobileOpen ? "Close menu" : "Open menu"}
+      >
         {isMobileOpen ? <X size={24} /> : <Menu size={24} />}
       </button>
 
@@ -46,21 +48,15 @@ export default function Sidebar({ isOpen, toggle }) {
 
       {/* 🧊 SIDEBAR */}
       <aside
-        className={`sidebar-container ${isMobileOpen ? "mobile-open" : ""}`}
-        style={{
-          width: isOpen ? "240px" : "70px",
-        }}
+        className={`sidebar-container ${isOpen ? "" : "collapsed"} ${isMobileOpen ? "mobile-open" : ""}`}
       >
         {/* HEADER */}
-        <div
-          className={`sidebar-header ${!isOpen ? "collapsed" : ""}`}
-          style={{ marginTop: isMobileOpen ? "40px" : "0" }}
-        >
+        <div className={`sidebar-header ${!isOpen ? "collapsed" : ""}`}>
           {isOpen && (
             <div className="brand-zone">
               {/* ✅ LOGO WITH "APP ICON" STYLING */}
               <img
-                src="/company-logo.png"
+                src="/company-logo-small.webp"
                 alt="Cosmotech Logo"
                 className="brand-logo"
                 onError={(e) => (e.target.style.display = "none")}
@@ -70,18 +66,21 @@ export default function Sidebar({ isOpen, toggle }) {
           )}
 
           {/* Desktop Toggle Button */}
-          <button onClick={toggle} className="desktop-toggle">
+          <button
+            onClick={toggle}
+            className="desktop-toggle"
+            aria-label={isOpen ? "Collapse sidebar" : "Expand sidebar"}
+          >
             {isOpen ? <ChevronLeft size={18} /> : <ChevronRight size={18} />}
           </button>
         </div>
 
         {/* NAV */}
-        <nav style={{ marginTop: "10px", flex: 1 }}>
+        <nav className="sidebar-nav">
           <SidebarLink
             to="/admin/dashboard"
             icon={<LayoutDashboard size={20} />}
             label="Dashboard"
-            isOpen={isOpen}
             active={isActive("/admin/dashboard")}
             onClick={() => setIsMobileOpen(false)}
           />
@@ -89,7 +88,6 @@ export default function Sidebar({ isOpen, toggle }) {
             to="/admin/companies"
             icon={<Building2 size={20} />}
             label="Company Master"
-            isOpen={isOpen}
             active={isActive("/admin/companies")}
             onClick={() => setIsMobileOpen(false)}
           />
@@ -97,7 +95,6 @@ export default function Sidebar({ isOpen, toggle }) {
             to="/admin/users"
             icon={<Users size={20} />}
             label="User Management"
-            isOpen={isOpen}
             active={isActive("/admin/users")}
             onClick={() => setIsMobileOpen(false)}
           />
@@ -105,7 +102,6 @@ export default function Sidebar({ isOpen, toggle }) {
             to="/admin/quotations"
             icon={<FileText size={20} />}
             label="All Quotations"
-            isOpen={isOpen}
             active={isActive("/admin/quotations")}
             onClick={() => setIsMobileOpen(false)}
           />
@@ -113,20 +109,16 @@ export default function Sidebar({ isOpen, toggle }) {
             to="/admin/backup"
             icon={<DatabaseBackup size={20} />}
             label="Backup"
-            isOpen={isOpen}
             active={isActive("/admin/backup")}
             onClick={() => setIsMobileOpen(false)}
           />
         </nav>
 
         {/* LOGOUT */}
-        <div style={{ padding: "20px" }}>
-          <button
-            onClick={logout}
-            className={`logout-btn ${isOpen ? "open" : "closed"}`}
-          >
+        <div className="sidebar-footer">
+          <button onClick={logout} className="logout-btn" title="Logout">
             <LogOut size={20} />
-            {isOpen && <span style={{ marginLeft: "12px" }}>Logout</span>}
+            <span className="sidebar-label">Logout</span>
           </button>
         </div>
       </aside>
@@ -135,29 +127,17 @@ export default function Sidebar({ isOpen, toggle }) {
 }
 
 // Reusable Link Component
-function SidebarLink({ to, icon, label, isOpen, active, onClick }) {
+function SidebarLink({ to, icon, label, active, onClick }) {
   return (
     <Link
       to={to}
       onClick={onClick}
+      title={label}
+      aria-current={active ? "page" : undefined}
       className={`sidebar-link ${active ? "active" : ""}`}
-      style={{
-        justifyContent: isOpen ? "flex-start" : "center",
-      }}
     >
-      <div style={{ minWidth: "20px" }}>{icon}</div>
-
-      <span
-        className="sidebar-label"
-        style={{
-          marginLeft: "12px",
-          opacity: isOpen ? 1 : 0,
-          display: isOpen ? "inline-block" : "none",
-          transition: "opacity 0.2s",
-        }}
-      >
-        {label}
-      </span>
+      {icon}
+      <span className="sidebar-label">{label}</span>
     </Link>
   );
 }

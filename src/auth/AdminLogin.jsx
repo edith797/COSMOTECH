@@ -1,7 +1,8 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { supabase } from "../lib/supabaseClient";
 import { useNavigate } from "react-router-dom";
 import { Mail, Lock, AlertOctagon, Settings, ArrowRight } from "lucide-react";
+import CncScene from "./CncScene";
 import styles from "./AdminLogin.module.css";
 
 export default function AdminLogin() {
@@ -11,6 +12,7 @@ export default function AdminLogin() {
   const [loading, setLoading] = useState(false);
   const [mounted, setMounted] = useState(false);
   const navigate = useNavigate();
+  const panelRef = useRef(null);
 
   // Triggers the "system boot" mechanical sequence
   useEffect(() => {
@@ -52,89 +54,97 @@ export default function AdminLogin() {
 
   return (
     <div className={styles.container}>
-      <div className={styles.millingPattern}></div>
+      <div className={styles.stage}>
+        <CncScene panelRef={panelRef} />
+        <div className={styles.stageText}>
+          <p className={styles.stageTitle}>
+            Precision tooling, precisely quoted.
+          </p>
+          <p className={styles.stageNote}>
+            Quotations for cutting tools, inserts and holders
+          </p>
+        </div>
+      </div>
 
-      {/* The card seats heavily into place like a metal part in a vise */}
-      <div className={`${styles.card} ${mounted ? styles.cardVisible : ""}`}>
-        <div className={styles.header}>
-          <div className={styles.logoWrapper}>
+      <main className={styles.panel} ref={panelRef}>
+        <div className={`${styles.card} ${mounted ? styles.cardVisible : ""}`}>
+          <div className={styles.header}>
             <img
-              src="/company-logo.png"
+              src="/company-logo-small.webp"
               alt="Cosmotech Logo"
               className={styles.logo}
               onError={(e) => {
                 e.target.style.display = "none";
               }}
             />
+            <h1 className={styles.companyName}>COSMOTECH</h1>
+            <p className={styles.subtitle}>Precision tooling portal</p>
           </div>
-          <h1 className={styles.companyName}>COSMOTECH</h1>
-          <div className={styles.divider}></div>
-          <p className={styles.subtitle}>PRECISION TOOLING PORTAL</p>
+
+          <form onSubmit={handleLogin}>
+            <div className={styles.formGroup}>
+              <label className={styles.label} htmlFor="login-email">
+                Authorized Email
+              </label>
+              <div className={styles.inputWrapper}>
+                <Mail size={18} className={styles.icon} />
+                <input
+                  id="login-email"
+                  type="email"
+                  autoComplete="username"
+                  placeholder="user@cosmotech.com"
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  required
+                  className={styles.input}
+                />
+              </div>
+            </div>
+
+            <div className={styles.formGroup}>
+              <label className={styles.label} htmlFor="login-password">
+                Security Key
+              </label>
+              <div className={styles.inputWrapper}>
+                <Lock size={18} className={styles.icon} />
+                <input
+                  id="login-password"
+                  type="password"
+                  autoComplete="current-password"
+                  placeholder="••••••••"
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  required
+                  className={styles.input}
+                />
+              </div>
+            </div>
+
+            <div>
+              <button type="submit" className={styles.button} disabled={loading}>
+                {loading ? (
+                  <>
+                    <Settings size={18} className={styles.spindleSpin} />
+                    ...
+                  </>
+                ) : (
+                  <>
+                    Login
+                    <ArrowRight size={18} className={styles.btnIcon} />
+                  </>
+                )}
+              </button>
+            </div>
+          </form>
+
+          {error && (
+            <div className={styles.error} role="alert">
+              <AlertOctagon size={18} />
+              <span>{error}</span>
+            </div>
+          )}
         </div>
-
-        <form onSubmit={handleLogin} className={styles.form}>
-          {/* Staggered mechanical drop-in */}
-          <div className={styles.formGroup} style={{ animationDelay: "0.15s" }}>
-            <label className={styles.label}>Authorized Email</label>
-            <div className={styles.inputWrapper}>
-              <Mail size={18} className={styles.icon} />
-              <input
-                type="email"
-                placeholder="user@cosmotech.com"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                required
-                className={styles.input}
-              />
-              {/* CNC Toolpath Animation Element */}
-              <span className={styles.toolpath}></span>
-            </div>
-          </div>
-
-          <div className={styles.formGroup} style={{ animationDelay: "0.3s" }}>
-            <label className={styles.label}>Security Key</label>
-            <div className={styles.inputWrapper}>
-              <Lock size={18} className={styles.icon} />
-              <input
-                type="password"
-                placeholder="••••••••"
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                required
-                className={styles.input}
-              />
-              {/* CNC Toolpath Animation Element */}
-              <span className={styles.toolpath}></span>
-            </div>
-          </div>
-
-          <div
-            className={styles.formGroup}
-            style={{ animationDelay: "0.45s", marginTop: "32px" }}
-          >
-            <button type="submit" className={styles.button} disabled={loading}>
-              {loading ? (
-                <>
-                  <Settings size={18} className={styles.spindleSpin} />
-                  ...
-                </>
-              ) : (
-                <>
-                  LOGIN
-                  <ArrowRight size={18} className={styles.btnIcon} />
-                </>
-              )}
-            </button>
-          </div>
-        </form>
-
-        {error && (
-          <div className={styles.error}>
-            <AlertOctagon size={18} className={styles.errorPulse} />
-            <span>{error}</span>
-          </div>
-        )}
-      </div>
+      </main>
     </div>
   );
 }

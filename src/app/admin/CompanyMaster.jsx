@@ -61,10 +61,10 @@ export default function CompanyMaster() {
   return (
     <div className={styles.container}>
       {/* --- TOP ROW: Title Left | Button Right --- */}
-      <div className={styles.topRow}>
-        <div className={styles.titleGroup}>
-          <h1 className={styles.title}>Company Master</h1>
-          <p className={styles.subtitle}>Manage your client database</p>
+      <div className="page-banner with-actions">
+        <div>
+          <h1>Company Master</h1>
+          <p>Manage your client database</p>
         </div>
         <button
           onClick={() => setIsModalOpen(true)}
@@ -91,7 +91,7 @@ export default function CompanyMaster() {
 
       {/* --- DATA TABLE --- */}
       {loading ? (
-        <p>Loading companies...</p>
+        <p className={styles.emptyState}>Loading companies...</p>
       ) : (
         <div className={styles.tableContainer}>
           <table className={styles.table}>
@@ -156,6 +156,7 @@ export default function CompanyMaster() {
               <button
                 onClick={() => setIsModalOpen(false)}
                 className={styles.closeBtn}
+                aria-label="Close"
               >
                 <X size={20} />
               </button>

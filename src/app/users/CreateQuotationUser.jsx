@@ -2,9 +2,11 @@ import { useEffect, useMemo, useState, useCallback } from "react";
 import { useNavigate, useParams, useLocation } from "react-router-dom";
 import { supabase } from "../../lib/supabaseClient";
 import { getCachedItems, setCachedItems } from "../../lib/itemsCache";
+import { findMatchingItems } from "../../lib/itemSearch";
 import { getNextQuotationNumber } from "../../components/quotationUtils";
 import {
   Save,
+  CheckCircle,
   Loader2,
   Hash,
   Calendar,
@@ -15,7 +17,7 @@ import {
   FileText,
   Eye, // ✅ Imported Eye icon for the Preview button
 } from "lucide-react";
-import styles from "../users/CreateQuotation.module.css";
+import styles from "../admin/CreateQuotation.module.css";
 
 // ✅ Import the Preview Component (Adjust path if needed)
 import QuotationPreview from "../admin/QuotationPreview";
@@ -156,20 +158,22 @@ export default function CreateQuotationUser() {
         data: { user },
       } = await supabase.auth.getUser();
 
-      const { data: compData } = await supabase
-        .from("companies")
-        .select("id, company_name")
-        .order("company_name");
+      const [{ data: compData }, { data: empData }] = await Promise.all([
+        supabase
+          .from("companies")
+          .select("id, company_name")
+          .order("company_name"),
+        supabase
+          .from("employees")
+          .select("id, full_name, user_id")
+          .eq("is_active", true)
+          .order("full_name"),
+      ]);
 
-      if (isMounted) setCompanies(compData || []);
-
-      const { data: empData } = await supabase
-        .from("employees")
-        .select("id, full_name, user_id")
-        .eq("is_active", true)
-        .order("full_name");
-
-      if (isMounted) setEmployees(empData || []);
+      if (isMounted) {
+        setCompanies(compData || []);
+        setEmployees(empData || []);
+      }
 
       if (!isEditMode && !isReviseMode && user && empData && isMounted) {
         const myEmployeeRecord = empData.find((emp) => emp.user_id === user.id);
@@ -557,9 +561,9 @@ export default function CreateQuotationUser() {
 
   return (
     <div className={styles.container}>
-      <div className={styles.header}>
+      <div className={`page-banner with-actions ${styles.header}`}>
         <div>
-          <h1 className={styles.title}>
+          <h1>
             {isReviseMode
               ? "Create Revision"
               : isEditMode
@@ -567,15 +571,7 @@ export default function CreateQuotationUser() {
                 : "New Quotation"}
           </h1>
           <span
-            style={{
-              color: isLoadingItems ? "#d97706" : "#16a34a",
-              fontWeight: "bold",
-              fontSize: "13px",
-              marginTop: "4px",
-              display: "flex",
-              alignItems: "center",
-              gap: "6px",
-            }}
+            className={`${styles.itemsStatus} ${isLoadingItems ? styles.itemsLoading : styles.itemsReady}`}
           >
             {isLoadingItems ? (
               <>
@@ -583,7 +579,10 @@ export default function CreateQuotationUser() {
                 DB...
               </>
             ) : (
-              `✅ Ready: ${itemsMaster.length} items loaded`
+              <>
+                <CheckCircle size={14} /> Ready: {itemsMaster.length} items
+                loaded
+              </>
             )}
           </span>
         </div>
@@ -591,7 +590,6 @@ export default function CreateQuotationUser() {
         {/* ✅ ALIGNED CANCEL & PREVIEW BUTTONS */}
         <div
           className={styles.actions}
-          style={{ display: "flex", gap: "10px", alignItems: "center" }}
         >
           <button
             onClick={() => navigate("/user/quotations")}
@@ -604,13 +602,6 @@ export default function CreateQuotationUser() {
             onClick={handleTriggerPreview}
             disabled={saving || isLoadingItems}
             className={styles.saveBtn}
-            style={{
-              opacity: saving || isLoadingItems ? 0.5 : 1,
-              cursor: saving || isLoadingItems ? "not-allowed" : "pointer",
-              display: "flex",
-              alignItems: "center",
-              gap: "6px",
-            }}
           >
             {saving ? (
               <Loader2 className="spin-anim" size={18} />
@@ -652,19 +643,6 @@ export default function CreateQuotationUser() {
           {showCompanyDropdown && (
             <div
               className={styles.dropdownMenu}
-              style={{
-                position: "absolute",
-                top: "100%",
-                left: 0,
-                right: 0,
-                backgroundColor: "#fff",
-                border: "1px solid #d1d5db",
-                borderTop: "none",
-                borderRadius: "0 0 8px 8px",
-                maxHeight: "200px",
-                overflowY: "auto",
-                zIndex: 10,
-              }}
             >
               {companies
                 .filter((c) =>
@@ -681,17 +659,6 @@ export default function CreateQuotationUser() {
                       setShowCompanyDropdown(false);
                     }}
                     className={styles.dropdownItem}
-                    style={{
-                      padding: "10px 12px",
-                      cursor: "pointer",
-                      borderBottom: "1px solid #f3f4f6",
-                    }}
-                    onMouseEnter={(e) =>
-                      (e.currentTarget.style.backgroundColor = "#f9fafb")
-                    }
-                    onMouseLeave={(e) =>
-                      (e.currentTarget.style.backgroundColor = "#fff")
-                    }
                   >
                     {comp.company_name}
                   </div>
@@ -714,7 +681,7 @@ export default function CreateQuotationUser() {
 
         <div className={styles.fieldGroup}>
           <label className={styles.label}>
-            Signatory <span style={{ color: "red" }}>*</span>
+            Signatory <span className={styles.required}>*</span>
           </label>
           <select
             value={signatoryId}
@@ -789,41 +756,22 @@ export default function CreateQuotationUser() {
               <th style={{ width: "10%" }}>Qty</th>
               <th style={{ width: "15%" }}>Rate</th>
               <th style={{ width: "10%" }}>Disc%</th>
-              <th style={{ width: "15%" }}>Amount</th>
+              <th style={{ width: "15%" }} className={styles.amount}>
+                Amount
+              </th>
               <th style={{ width: "5%" }}></th>
             </tr>
           </thead>
           <tbody>
             {items.map((item, idx) => {
-              const searchCode = item.item_code
-                ? item.item_code.toLowerCase()
-                : "";
-              const matchingCodes = searchCode
-                ? itemsMaster
-                    .filter(
-                      (m) =>
-                        (m.item_code &&
-                          m.item_code.toLowerCase().includes(searchCode)) ||
-                        (m.item_name &&
-                          m.item_name.toLowerCase().includes(searchCode)),
-                    )
-                    .slice(0, 50)
-                : itemsMaster.slice(0, 50);
-
-              const searchDesc = item.description
-                ? item.description.toLowerCase()
-                : "";
-              const matchingDesc = searchDesc
-                ? itemsMaster
-                    .filter(
-                      (m) =>
-                        (m.item_name &&
-                          m.item_name.toLowerCase().includes(searchDesc)) ||
-                        (m.item_code &&
-                          m.item_code.toLowerCase().includes(searchDesc)),
-                    )
-                    .slice(0, 50)
-                : itemsMaster.slice(0, 50);
+              const matchingCodes = findMatchingItems(
+                itemsMaster,
+                item.item_code,
+              );
+              const matchingDesc = findMatchingItems(
+                itemsMaster,
+                item.description,
+              );
 
               return (
                 <tr key={idx}>
@@ -904,7 +852,7 @@ export default function CreateQuotationUser() {
                       className={styles.tableInput}
                     />
                   </td>
-                  <td style={{ fontWeight: 600, padding: "10px" }}>
+                  <td className={styles.amount}>
                     ₹ {item.amount.toFixed(2)}
                   </td>
                   <td>
@@ -912,6 +860,7 @@ export default function CreateQuotationUser() {
                       <button
                         onClick={() => removeItemRow(idx)}
                         className={styles.deleteBtn}
+                        aria-label={`Remove row ${idx + 1}`}
                       >
                         <Trash2 size={16} />
                       </button>
@@ -930,7 +879,6 @@ export default function CreateQuotationUser() {
       <div style={{ marginTop: "20px" }}>
         <label
           className={styles.label}
-          style={{ display: "flex", alignItems: "center", gap: "5px" }}
         >
           <FileText size={14} /> Notes / Declaration
         </label>
@@ -939,7 +887,6 @@ export default function CreateQuotationUser() {
           value={notes}
           onChange={(e) => setNotes(e.target.value)}
           className={styles.input}
-          style={{ width: "100%", marginTop: "5px" }}
         />
       </div>
 

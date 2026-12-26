@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { supabase } from "../../lib/supabaseClient";
 import { getCachedItems, setCachedItems } from "../../lib/itemsCache";
 import { TrendingUp, FileText, CheckCircle, Clock } from "lucide-react";
-import styles from "./UserDashboard.module.css";
+import styles from "../admin/AdminDashboard.module.css";
 
 export default function UserDashboard() {
   const [stats, setStats] = useState({
@@ -98,23 +98,24 @@ export default function UserDashboard() {
         } = await supabase.auth.getUser();
         if (!user) return;
 
-        const { data: employee } = await supabase
-          .from("employees")
-          .select("full_name")
-          .eq("user_id", user.id)
-          .single();
+        const [{ data: employee }, { data, error }] = await Promise.all([
+          supabase
+            .from("employees")
+            .select("full_name")
+            .eq("user_id", user.id)
+            .single(),
+          supabase
+            .from("quotations")
+            .select(
+              "id, total_amount, status, quotation_number, companies(company_name), created_at",
+            )
+            .eq("created_by", user.id)
+            .order("created_at", { ascending: false }),
+        ]);
 
         if (employee) {
           setUserName(employee.full_name);
         }
-
-        const { data, error } = await supabase
-          .from("quotations")
-          .select(
-            "id, total_amount, status, quotation_number, companies(company_name), created_at",
-          )
-          .eq("created_by", user.id)
-          .order("created_at", { ascending: false });
 
         if (error) throw error;
 
@@ -141,20 +142,24 @@ export default function UserDashboard() {
   }, []);
 
   if (loading)
-    return <div style={{ padding: "40px" }}>Loading Dashboard...</div>;
+    return <div className={styles.loading}>Loading Dashboard...</div>;
 
   return (
     <div className={styles.container}>
-      <h1 className={styles.title}>
-        Welcome, <span style={{ color: "#2563eb" }}>{userName}</span> 👋
-      </h1>
+      <div className="page-banner">
+        <h1>
+          Welcome, <span className={styles.accent}>{userName}</span>
+        </h1>
+      </div>
 
       {/* STAT CARDS */}
       <div className={styles.grid}>
-        <div className={styles.card}>
+        <div className={`${styles.card} ${styles.cardPrimary}`}>
           <div className={styles.cardHeader}>
             <span>My Revenue (Approved)</span>
-            <TrendingUp color="#10B981" size={20} />
+            <span className={styles.cardIcon}>
+              <TrendingUp size={20} />
+            </span>
           </div>
           <div className={styles.bigNumber}>
             ₹ {stats.totalRevenue.toLocaleString("en-IN")}
@@ -164,7 +169,9 @@ export default function UserDashboard() {
         <div className={styles.card}>
           <div className={styles.cardHeader}>
             <span>My Quotations</span>
-            <FileText color="#3B82F6" size={20} />
+            <span className={styles.cardIcon}>
+              <FileText size={20} />
+            </span>
           </div>
           <div className={styles.bigNumber}>{stats.totalQuotes}</div>
         </div>
@@ -172,7 +179,9 @@ export default function UserDashboard() {
         <div className={styles.card}>
           <div className={styles.cardHeader}>
             <span>Approved</span>
-            <CheckCircle color="#10B981" size={20} />
+            <span className={styles.cardIcon}>
+              <CheckCircle size={20} />
+            </span>
           </div>
           <div className={styles.bigNumber}>{stats.approved}</div>
         </div>
@@ -180,7 +189,9 @@ export default function UserDashboard() {
         <div className={styles.card}>
           <div className={styles.cardHeader}>
             <span>Pending / Draft</span>
-            <Clock color="#F59E0B" size={20} />
+            <span className={styles.cardIcon}>
+              <Clock size={20} />
+            </span>
           </div>
           <div className={styles.bigNumber}>{stats.pending}</div>
         </div>
@@ -189,23 +200,26 @@ export default function UserDashboard() {
       {/* RECENT ACTIVITY TABLE */}
       <div className={styles.recentSection}>
         <h3>Recent Activity</h3>
+        <div className={styles.tableScroll}>
         <table className={styles.table}>
           <thead>
             <tr>
               <th>Quote No</th>
               <th>Company</th>
-              <th>Amount</th>
+              <th className={styles.num}>Amount</th>
               <th>Status</th>
             </tr>
           </thead>
           <tbody>
             {recentQuotes.map((q) => (
               <tr key={q.id}>
-                <td style={{ fontWeight: 500 }}>{q.quotation_number}</td>
+                <td className={styles.strong}>{q.quotation_number}</td>
                 <td>{q.companies?.company_name || "Unknown"}</td>
-                <td>₹ {Number(q.total_amount).toLocaleString("en-IN")}</td>
+                <td className={`${styles.num} ${styles.strong}`}>
+                  ₹ {Number(q.total_amount).toLocaleString("en-IN")}
+                </td>
                 <td>
-                  <span className={styles[q.status || "DRAFT"]}>
+                  <span className={`${styles.status} ${styles[q.status || "DRAFT"]}`}>
                     {q.status || "DRAFT"}
                   </span>
                 </td>
@@ -213,13 +227,14 @@ export default function UserDashboard() {
             ))}
             {recentQuotes.length === 0 && (
               <tr>
-                <td colSpan="4" style={{ textAlign: "center", color: "#999" }}>
+                <td colSpan="4" className={styles.empty}>
                   You haven't created any quotations yet.
                 </td>
               </tr>
             )}
           </tbody>
         </table>
+        </div>
       </div>
     </div>
   );

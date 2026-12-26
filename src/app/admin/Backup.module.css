@@ -1,31 +1,14 @@
 .container {
   width: 100%;
-  max-width: 1200px;
-  margin: 0 auto 60px auto;
-  padding: 32px 20px;
-  box-sizing: border-box;
-  font-family: "Inter", "Helvetica Neue", Helvetica, Arial, sans-serif;
-}
-
-.title {
-  font-size: 28px;
-  font-weight: 800;
-  color: #0f172a;
-  margin: 0;
-  letter-spacing: -0.5px;
-}
-
-.subtitle {
-  color: #64748b;
-  margin: 6px 0 24px 0;
-  font-size: 14px;
+  max-width: 1280px;
+  margin: 0 auto;
 }
 
 .card {
-  background-color: #ffffff;
-  border: 1px solid #e2e8f0;
+  background-color: var(--ui-surface);
+  border: 1px solid var(--ui-line);
   border-radius: 12px;
-  box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.05);
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.05);
   padding: 24px;
   max-width: 760px;
   box-sizing: border-box;
@@ -47,9 +30,9 @@
 
 .preset {
   padding: 8px 14px;
-  border: 1px solid #cbd5e1;
+  border: 1px solid var(--ui-line-strong);
   border-radius: 8px;
-  background: #ffffff;
+  background: var(--ui-surface);
   color: #475569;
   font: inherit;
   font-size: 13px;
@@ -58,14 +41,14 @@
 }
 
 .preset:hover {
-  background: #f8fafc;
+  background: var(--ui-subtle);
 }
 
 .presetActive,
 .presetActive:hover {
-  border-color: #d97706;
-  background: #fffbeb;
-  color: #92400e;
+  border-color: var(--ui-amber);
+  background: var(--ui-amber-soft);
+  color: var(--ui-amber-text);
 }
 
 .fields {
@@ -94,10 +77,10 @@
   height: 44px;
   padding: 0 12px;
   box-sizing: border-box;
-  border: 1px solid #cbd5e1;
+  border: 1px solid var(--ui-line-strong);
   border-radius: 8px;
-  background: #ffffff;
-  color: #0f172a;
+  background: var(--ui-surface);
+  color: var(--ui-ink);
   font: inherit;
   font-size: 14px;
 }
@@ -112,7 +95,7 @@
 .example {
   margin: 14px 0 20px 0;
   font-size: 13px;
-  color: #64748b;
+  color: var(--ui-muted);
   overflow-wrap: anywhere;
 }
 
@@ -124,12 +107,16 @@
   padding: 0 24px;
   border: none;
   border-radius: 8px;
-  background: linear-gradient(145deg, #f59e0b 0%, #d97706 100%);
-  color: #ffffff;
+  background: var(--ui-amber);
+  color: var(--ui-ink);
   font: inherit;
   font-size: 14px;
   font-weight: 600;
   cursor: pointer;
+}
+
+.downloadButton:hover {
+  background: var(--ui-amber-hover);
 }
 
 .fieldset:disabled .downloadButton,
@@ -150,7 +137,7 @@
 }
 
 .success {
-  color: #15803d;
+  color: var(--ui-green);
   font-weight: 600;
 }
 
@@ -161,13 +148,13 @@
 }
 
 .warning {
-  background: #fffbeb;
-  color: #92400e;
+  background: var(--ui-amber-soft);
+  color: var(--ui-amber-text);
 }
 
 .error {
-  background: #fef2f2;
-  color: #b91c1c;
+  background: var(--ui-red-soft);
+  color: var(--ui-red);
 }
 
 .spin {

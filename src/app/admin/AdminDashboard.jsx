@@ -142,18 +142,22 @@ export default function AdminDashboard() {
     loadStats();
   }, []);
 
-  if (loading) return <div style={{ padding: "20px" }}>Loading stats...</div>;
+  if (loading) return <div className={styles.loading}>Loading stats...</div>;
 
   return (
     <div className={styles.container}>
-      <h1 className={styles.title}>Admin Dashboard</h1>
+      <div className="page-banner">
+        <h1>Admin Dashboard</h1>
+      </div>
 
       {/* Stats Cards */}
       <div className={styles.grid}>
-        <div className={styles.card}>
+        <div className={`${styles.card} ${styles.cardPrimary}`}>
           <div className={styles.cardHeader}>
             <span>Total Revenue (Approved)</span>
-            <TrendingUp size={18} color="#475569" />
+            <span className={styles.cardIcon}>
+              <TrendingUp size={20} />
+            </span>
           </div>
           <div className={styles.bigNumber}>
             ₹ {stats.totalRevenue.toLocaleString("en-IN")}
@@ -162,14 +166,18 @@ export default function AdminDashboard() {
         <div className={styles.card}>
           <div className={styles.cardHeader}>
             <span>Total Quotations</span>
-            <FileText size={18} color="#475569" />
+            <span className={styles.cardIcon}>
+              <FileText size={20} />
+            </span>
           </div>
           <div className={styles.bigNumber}>{stats.totalQuotes}</div>
         </div>
         <div className={styles.card}>
           <div className={styles.cardHeader}>
             <span>Approved</span>
-            <CheckCircle size={18} color="#475569" />
+            <span className={styles.cardIcon}>
+              <CheckCircle size={20} />
+            </span>
           </div>
           <div className={styles.bigNumber}>{stats.approved}</div>
         </div>
@@ -178,12 +186,13 @@ export default function AdminDashboard() {
       {/* Recent Quotations Table */}
       <div className={styles.recentSection}>
         <h3>Recent Quotations</h3>
+        <div className={styles.tableScroll}>
         <table className={styles.table}>
           <thead>
             <tr>
               <th>Company Name</th>
               <th>Created By</th>
-              <th>Amount</th>
+              <th className={styles.num}>Amount</th>
               <th>Status</th>
               <th>Date</th>
             </tr>
@@ -192,54 +201,33 @@ export default function AdminDashboard() {
             {recentQuotes.length > 0 ? (
               recentQuotes.map((q) => (
                 <tr key={q.id}>
-                  <td>
-                    <b style={{ color: "#0f172a" }}>{q.companyName}</b>
-                  </td>
+                  <td className={styles.strong}>{q.companyName}</td>
                   <td>{q.createdBy}</td>
-                  <td style={{ fontWeight: 700, color: "#0f172a" }}>
+                  <td className={`${styles.num} ${styles.strong}`}>
                     ₹ {q.amount.toLocaleString("en-IN")}
                   </td>
                   <td>
                     <span
-                      style={{
-                        background:
-                          q.status === "APPROVED" ? "#0f172a" : "#f1f5f9",
-                        color: q.status === "APPROVED" ? "#ffffff" : "#475569",
-                        border:
-                          q.status === "APPROVED"
-                            ? "none"
-                            : "1px solid #cbd5e1",
-                        padding: "4px 10px",
-                        borderRadius: "20px",
-                        fontSize: "11px",
-                        fontWeight: "600",
-                        letterSpacing: "0.5px",
-                      }}
+                      className={`${styles.status} ${styles[q.status] || ""}`}
                     >
                       {q.status}
                     </span>
                   </td>
-                  <td style={{ color: "#64748b" }}>
+                  <td>
                     {new Date(q.createdAt).toLocaleDateString("en-IN")}
                   </td>
                 </tr>
               ))
             ) : (
               <tr>
-                <td
-                  colSpan="5"
-                  style={{
-                    textAlign: "center",
-                    padding: "40px 0",
-                    color: "#64748b",
-                  }}
-                >
+                <td colSpan="5" className={styles.empty}>
                   No quotations found.
                 </td>
               </tr>
             )}
           </tbody>
         </table>
+        </div>
       </div>
     </div>
   );

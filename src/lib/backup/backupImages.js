@@ -33,7 +33,7 @@ async function loadImage(src, maxSize) {
 export async function loadBackupImages(settings) {
   const [settingsLogo, watermark, ...brands] = await Promise.all([
     loadImage(settings?.company_logo_url, 400),
-    loadImage("/company-logo.png", 400),
+    loadImage("/company-logo.webp", 400),
     ...[1, 2, 3, 4].map((n) => loadImage(`/logos/brand${n}.png`, 300)),
   ]);
   return {

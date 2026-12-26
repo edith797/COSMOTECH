@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { supabase } from "../../lib/supabaseClient";
+import styles from "./SystemSettings.module.css";
 
 export default function SystemSettings() {
   const [settings, setSettings] = useState(null);
@@ -59,26 +60,34 @@ export default function SystemSettings() {
   if (!settings) return null;
 
   return (
-    <div>
-      <h1>System Settings</h1>
+    <div className={styles.container}>
+      <div className="page-banner">
+        <h1>System Settings</h1>
+      </div>
 
-      <label>Company Logo</label>
+      <div className={styles.card}>
+      <label className={styles.label} htmlFor="company-logo">
+        Company Logo
+      </label>
       <input
+        id="company-logo"
+        className={styles.file}
         type="file"
         accept="image/*"
         onChange={(e) => uploadLogo(e.target.files[0])}
       />
 
       {uploading && <p>Uploading...</p>}
-      {error && <p style={{ color: "red" }}>{error}</p>}
+      {error && <p className={styles.error}>{error}</p>}
 
       {settings.company_logo_url && (
         <img
           src={settings.company_logo_url}
           alt="Company Logo"
-          style={{ marginTop: 20, height: 80 }}
+          className={styles.logo}
         />
       )}
+      </div>
     </div>
   );
 }

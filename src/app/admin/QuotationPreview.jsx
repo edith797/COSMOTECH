@@ -39,76 +39,74 @@ export default function QuotationPreview({
         setLoading(true);
         setLoadError("");
 
-        const { data: s, error: settingsError } = await supabase
+        const settingsRequest = supabase
           .from("system_settings")
           .select("*")
           .maybeSingle();
-        if (settingsError)
-          console.warn("Unable to load quotation settings:", settingsError);
-        setSettings(
-          s || {
-            company_name: "COSMOTECH ENGINEERS & TRADELINES",
-            company_address: "Address Line Here",
-            phone: "Phone Number",
-            email: "Email Address",
+        const loadParties = (quote) =>
+          Promise.all([
+            supabase
+              .from("companies")
+              .select("*")
+              .eq("id", quote.company_id)
+              .single(),
+            quote.authorised_signatory_id
+              ? supabase
+                  .from("employees")
+                  .select("*")
+                  .eq("id", quote.authorised_signatory_id)
+                  .single()
+              : null,
+          ]);
+        const showSettings = ({ data: s, error: settingsError }) => {
+          if (settingsError)
+            console.warn("Unable to load quotation settings:", settingsError);
+          setSettings(
+            s || {
+              company_name: "COSMOTECH ENGINEERS & TRADELINES",
+              company_address: "Address Line Here",
+              phone: "Phone Number",
+              email: "Email Address",
+            }
+          );
+        };
+        const showParties = ([companyResult, signatoryResult]) => {
+          if (companyResult.error) throw companyResult.error;
+          setCompany(companyResult.data);
+          if (signatoryResult) {
+            if (signatoryResult.error) throw signatoryResult.error;
+            setSignatory(signatoryResult.data);
           }
-        );
+        };
 
         if (isPreviewMode) {
           setQuotation(draftData.quotation);
           setItems(Array.isArray(draftData.items) ? draftData.items : []);
 
-          const { data: c, error: companyError } = await supabase
-            .from("companies")
-            .select("*")
-            .eq("id", draftData.quotation.company_id)
-            .single();
-          if (companyError) throw companyError;
-          setCompany(c);
-
-          if (draftData.quotation.authorised_signatory_id) {
-            const { data: emp, error: signatoryError } = await supabase
-              .from("employees")
-              .select("*")
-              .eq("id", draftData.quotation.authorised_signatory_id)
-              .single();
-            if (signatoryError) throw signatoryError;
-            setSignatory(emp);
-          }
+          const [settingsResult, parties] = await Promise.all([
+            settingsRequest,
+            loadParties(draftData.quotation),
+          ]);
+          showSettings(settingsResult);
+          showParties(parties);
         } else if (id) {
-          const { data: q, error: qErr } = await supabase
-            .from("quotations")
-            .select("*")
-            .eq("id", id)
-            .single();
-          if (qErr) throw qErr;
-          setQuotation(q);
-
-          const { data: c, error: companyError } = await supabase
-            .from("companies")
-            .select("*")
-            .eq("id", q.company_id)
-            .single();
-          if (companyError) throw companyError;
-          setCompany(c);
-
-          if (q.authorised_signatory_id) {
-            const { data: emp, error: signatoryError } = await supabase
-              .from("employees")
+          const [settingsResult, quoteResult, itemsResult] = await Promise.all([
+            settingsRequest,
+            supabase.from("quotations").select("*").eq("id", id).single(),
+            supabase
+              .from("quotation_items")
               .select("*")
-              .eq("id", q.authorised_signatory_id)
-              .single();
-            if (signatoryError) throw signatoryError;
-            setSignatory(emp);
-          }
+              .eq("quotation_id", id)
+              .order("id", { ascending: true }),
+          ]);
+          showSettings(settingsResult);
+          if (quoteResult.error) throw quoteResult.error;
+          setQuotation(quoteResult.data);
 
-          const { data: qi, error: itemsError } = await supabase
-            .from("quotation_items")
-            .select("*")
-            .eq("quotation_id", id)
-            .order("id", { ascending: true });
-          if (itemsError) throw itemsError;
-          setItems(qi || []);
+          showParties(await loadParties(quoteResult.data));
+
+          if (itemsResult.error) throw itemsResult.error;
+          setItems(itemsResult.data || []);
         }
       } catch (err) {
         console.error("Error loading quotation preview:", err);
@@ -221,7 +219,7 @@ export default function QuotationPreview({
             <div className="a4-page" key={pageIndex}>
               {/* Watermark logo */}
               <div className="a4-watermark">
-                <img src="/company-logo.png" alt="" />
+                <img src="/company-logo.webp" alt="" />
               </div>
 
               <header className="page-header">

@@ -125,10 +125,14 @@ export default function Backup() {
 
   return (
     <div className={styles.container}>
-      <h1 className={styles.title}>Backup</h1>
-      <p className={styles.subtitle}>
-        Download quotations as PDFs, sorted into folders in one ZIP file
-      </p>
+      <div className="page-banner">
+        <div>
+          <h1>Backup</h1>
+          <p>
+            Download quotations as PDFs, sorted into folders in one ZIP file
+          </p>
+        </div>
+      </div>
 
       <form className={styles.card} onSubmit={handleDownload}>
         <fieldset className={styles.fieldset} disabled={running}>

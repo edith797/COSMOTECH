@@ -1,33 +1,38 @@
-/* src/components/Sidebar.css */
-
-/* --- Base Sidebar Styles --- */
+/* Shared by Sidebar.jsx (admin) and UserSidebar.jsx */
 .sidebar-container {
+  width: 248px;
   height: 100%;
-  background: linear-gradient(145deg, #2b323c 0%, #11151a 100%);
-  color: #fafafa;
+  box-sizing: border-box;
+  background: linear-gradient(
+    180deg,
+    var(--ui-gunmetal) 0%,
+    var(--ui-gunmetal-deep) 100%
+  );
+  color: #ffffff;
   display: flex;
   flex-direction: column;
-  border-right: 1px solid #3d4652;
+  border-right: 1px solid var(--ui-gunmetal-line);
   transition:
-    width 0.3s ease-in-out,
-    transform 0.3s ease-in-out;
+    width 0.25s ease,
+    transform 0.25s ease;
   flex-shrink: 0;
-  z-index: 50;
-  font-family: "Inter", "Helvetica Neue", Helvetica, Arial, sans-serif;
+  font-family: var(--ui-font);
 }
 
-/* =========================================
-   ✅ HEADER FIXES (Stops the button getting squished)
-   ========================================= */
+.sidebar-container.collapsed {
+  width: 72px;
+}
+
 .sidebar-header {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  height: 80px;
-  padding: 0 16px; /* Slightly reduced padding to fit everything safely */
-  box-sizing: border-box; /* CRITICAL: Prevents padding from breaking width */
+  height: 76px;
+  padding: 0 16px;
+  box-sizing: border-box;
   width: 100%;
-  overflow: hidden;
+  flex-shrink: 0;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.07);
 }
 
 .sidebar-header.collapsed {
@@ -38,175 +43,199 @@
 .brand-zone {
   display: flex;
   align-items: center;
-  gap: 10px;
-  min-width: 0; /* CRITICAL: Allows the text to truncate instead of pushing the button off screen */
+  gap: 12px;
+  min-width: 0;
 }
 
-/* Makes the logo look like a premium rounded app icon if it has a white background */
 .brand-logo {
-  width: 32px;
-  height: 32px;
+  width: 36px;
+  height: 36px;
+  box-sizing: border-box;
   object-fit: contain;
   background-color: #ffffff;
-  border-radius: 6px;
-  padding: 2px;
-  flex-shrink: 0; /* Stops the logo from squishing */
+  border-radius: 8px;
+  padding: 3px;
+  flex-shrink: 0;
 }
 
 .brand-text {
   color: #ffffff;
   margin: 0;
-  font-size: 16px; /* Adjusted to fit cleanly inside 240px */
-  font-weight: 900;
+  font-family: var(--ui-font-display);
+  font-size: 20px;
+  font-weight: 700;
   letter-spacing: 1.5px;
   white-space: nowrap;
   overflow: hidden;
-  text-overflow: ellipsis; /* Adds "..." if the text ever gets too long */
-  font-family: "'Montserrat', 'Helvetica Neue', Arial, sans-serif";
-  text-transform: uppercase;
+  text-overflow: ellipsis;
 }
 
 .desktop-toggle {
   display: flex;
-  background: #3d4652;
-  border: 1px solid #4b5563;
-  color: #e5e5e5;
-  border-radius: 6px;
-  cursor: pointer;
-  width: 28px;
-  height: 28px;
-  padding: 0;
   align-items: center;
   justify-content: center;
-  transition: background 0.2s;
-  flex-shrink: 0; /* CRITICAL: Stops the button from shrinking or warping */
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  flex-shrink: 0;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid var(--ui-gunmetal-line);
+  border-radius: var(--ui-radius);
+  color: #cbd5e1;
+  cursor: pointer;
+  transition:
+    background-color 0.15s ease,
+    color 0.15s ease;
 }
 
 .desktop-toggle:hover {
-  background: #4b5563;
+  background: rgba(255, 255, 255, 0.12);
+  color: #ffffff;
 }
 
-/* =========================================
-   --- Navigation Links --- 
-   ========================================= */
-.sidebar-link {
+/* --- Navigation --- */
+.sidebar-nav {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 16px 12px;
+  overflow-y: auto;
+}
+
+.sidebar-link,
+.logout-btn {
   display: flex;
   align-items: center;
-  padding: 12px 20px;
-  text-decoration: none;
-  font-weight: 500;
-  color: #94a3b8;
+  gap: 12px;
+  width: 100%;
+  min-height: 44px;
+  padding: 0 14px;
+  box-sizing: border-box;
+  border: none;
+  border-radius: var(--ui-radius);
   background: transparent;
-  border-left: 3px solid transparent;
-  transition: all 0.2s ease-in-out;
+  color: #a9b4c4;
+  font-size: 14px;
+  font-weight: 500;
+  text-decoration: none;
+  text-align: left;
   white-space: nowrap;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition:
+    background-color 0.15s ease,
+    color 0.15s ease;
 }
 
-.sidebar-link:not(.active):hover {
-  background: linear-gradient(
-    90deg,
-    rgba(255, 255, 255, 0.05) 0%,
-    transparent 100%
-  );
+.sidebar-link svg,
+.logout-btn svg {
+  flex-shrink: 0;
+}
+
+.sidebar-link:hover {
+  background: rgba(255, 255, 255, 0.06);
   color: #ffffff;
 }
 
 .sidebar-link.active {
+  background: var(--ui-amber);
+  color: var(--ui-ink);
   font-weight: 600;
-  color: #f59e0b;
-  background: linear-gradient(
-    90deg,
-    rgba(245, 158, 11, 0.15) 0%,
-    transparent 100%
-  );
-  border-left: 3px solid #f59e0b;
 }
 
-/* --- Logout Button --- */
-.logout-btn {
-  display: flex;
-  align-items: center;
-  width: 100%;
-  background: transparent;
-  border: none;
-  color: #94a3b8;
-  cursor: pointer;
-  padding: 10px;
-  font-size: 15px;
-  font-weight: 500;
-  transition: color 0.2s;
+.sidebar-footer {
+  padding: 12px;
+  border-top: 1px solid rgba(255, 255, 255, 0.07);
 }
 
-.logout-btn.open {
-  justify-content: flex-start;
-}
-.logout-btn.closed {
-  justify-content: center;
-}
 .logout-btn:hover {
-  color: #ef4444;
+  background: rgba(239, 68, 68, 0.12);
+  color: #fca5a5;
 }
 
-/* Mobile Toggle Button (Hidden on Desktop) */
-.mobile-toggle-btn {
+.sidebar-container.collapsed .sidebar-link,
+.sidebar-container.collapsed .logout-btn {
+  justify-content: center;
+  padding: 0;
+}
+
+.sidebar-container.collapsed .sidebar-label {
   display: none;
 }
 
-/* Overlay (Hidden on Desktop) */
+.mobile-toggle-btn,
 .mobile-overlay {
   display: none;
 }
 
-/* --- 📱 Mobile Responsive Rules (Max-width 768px) --- */
 @media (max-width: 768px) {
   .mobile-toggle-btn {
     display: flex;
     align-items: center;
     justify-content: center;
     position: fixed;
-    top: 15px;
-    left: 15px;
+    top: 14px;
+    left: 16px;
+    width: 44px;
+    height: 44px;
+    padding: 0;
     z-index: 1001;
-    background: linear-gradient(145deg, #2b323c 0%, #11151a 100%);
-    border: 1px solid #3d4652;
-    padding: 8px;
-    border-radius: 6px;
-    color: white;
-    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.4);
+    background: var(--ui-gunmetal);
+    border: 1px solid var(--ui-gunmetal-line);
+    border-radius: var(--ui-radius);
+    color: #ffffff;
+    box-shadow: 0 4px 12px rgba(15, 23, 42, 0.25);
     cursor: pointer;
   }
 
   .desktop-toggle {
-    display: none !important;
+    display: none;
   }
 
-  .sidebar-container {
+  .sidebar-container,
+  .sidebar-container.collapsed {
     position: fixed;
     top: 0;
     left: 0;
     height: 100vh;
+    width: 264px;
+    padding-top: 64px;
     z-index: 1000;
-    width: 240px !important;
     transform: translateX(-100%);
+    visibility: hidden;
+    transition:
+      transform 0.25s ease,
+      visibility 0.25s;
   }
 
   .sidebar-container.mobile-open {
     transform: translateX(0);
-    box-shadow: 10px 0 30px rgba(0, 0, 0, 0.8);
+    visibility: visible;
+    box-shadow: 10px 0 30px rgba(15, 23, 42, 0.45);
   }
 
-  .sidebar-label {
-    opacity: 1 !important;
-    display: inline-block !important;
-    margin-left: 12px !important;
+  .sidebar-container.collapsed .sidebar-link,
+  .sidebar-container.collapsed .logout-btn {
+    justify-content: flex-start;
+    padding: 0 14px;
+  }
+
+  .sidebar-container.collapsed .sidebar-label {
+    display: inline;
   }
 
   .mobile-overlay {
     display: block;
     position: fixed;
     inset: 0;
-    background: rgba(0, 0, 0, 0.6);
+    background: rgba(15, 23, 42, 0.6);
     z-index: 900;
-    backdrop-filter: blur(4px);
+  }
+}
+
+@media print {
+  .mobile-toggle-btn {
+    display: none;
   }
 }

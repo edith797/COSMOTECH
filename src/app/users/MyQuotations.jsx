@@ -71,16 +71,16 @@ export default function MyQuotations() {
   );
 
   const getStatusColor = (status) => {
-    if (status === "APPROVED") return "#10B981";
-    if (status === "REJECTED") return "#EF4444";
-    return "#F59E0B";
+    if (status === "APPROVED") return "#047857";
+    if (status === "REJECTED") return "#b91c1c";
+    return "#b45309";
   };
 
   return (
     <div className={styles.container}>
-      <div className={styles.header}>
+      <div className="page-banner">
         <div>
-          <h1 className={styles.title}>My Quotations</h1>
+          <h1>My Quotations</h1>
         </div>
       </div>
 
@@ -104,7 +104,7 @@ export default function MyQuotations() {
       </div>
 
       {loading ? (
-        <p>Loading...</p>
+        <p className={styles.emptyState}>Loading...</p>
       ) : (
         <>
           <div className={styles.tableContainer}>
@@ -114,7 +114,7 @@ export default function MyQuotations() {
                   <th className={styles.th}>Quote No</th>
                   <th className={styles.th}>Date</th>
                   <th className={styles.th}>Status</th>
-                  <th className={styles.th}>Total</th>
+                  <th className={`${styles.th} ${styles.num}`}>Total</th>
                   <th className={styles.th} style={{ textAlign: "right" }}>
                     Actions
                   </th>
@@ -173,9 +173,9 @@ export default function MyQuotations() {
                           {!q.is_latest && (
                             <span
                               style={{
-                                fontSize: "9px",
+                                fontSize: "10px",
                                 backgroundColor: "#fffbeb",
-                                color: "#d97706",
+                                color: "#b45309",
                                 padding: "3px 6px",
                                 borderRadius: "4px",
                                 border: "1px solid #fde68a",
@@ -206,8 +206,8 @@ export default function MyQuotations() {
                         </span>
                       </td>
                       <td
-                        className={styles.td}
-                        style={{ fontWeight: 700, color: "#0f172a" }}
+                        className={`${styles.td} ${styles.num}`}
+                        style={{ fontWeight: 600, color: "#0f172a" }}
                       >
                         ₹ {Number(q.total_amount).toLocaleString("en-IN")}
                       </td>
@@ -225,7 +225,7 @@ export default function MyQuotations() {
                             }}
                             className={styles.actionBtn}
                           >
-                            <Eye size={16} color="#6B7280" />
+                            <Eye size={16} />
                           </button>
 
                           {/* ✅ 2. NORMAL EDIT (Pencil - Updates same record) */}
@@ -238,21 +238,21 @@ export default function MyQuotations() {
                               }}
                               title="Edit Quotation"
                             >
-                              <Edit size={16} color="#3b82f6" />
+                              <Edit size={16} />
                             </button>
                           )}
 
                           {/* ✅ 3. CREATE REVISION (FilePlus - Creates new record, only if rev < 1) */}
                           {q.is_latest && q.revision_no < 1 && (
                             <button
-                              className={styles.actionBtn}
+                              className={`${styles.actionBtn} ${styles.reviseBtn}`}
                               onClick={(e) => {
                                 e.stopPropagation();
                                 navigate(`/user/quotations/revise/${q.id}`);
                               }}
                               title="Create New Revision"
                             >
-                              <FilePlus size={16} color="#8b5cf6" />
+                              <FilePlus size={16} />
                             </button>
                           )}
                         </div>

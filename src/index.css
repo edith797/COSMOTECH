@@ -1,8 +1,164 @@
-/* In your index.css */
-body, html {
+/* Design tokens: gunmetal + slate + amber. The --ui- prefix keeps them apart
+   from the printed quotation's own variables in QuotationPreview.css. */
+:root {
+  --ui-ink: #0f172a;
+  --ui-text: #334155;
+  --ui-muted: #64748b;
+  --ui-faint: #94a3b8;
+  --ui-line: #e2e8f0;
+  --ui-line-strong: #cbd5e1;
+  --ui-line-soft: #f1f5f9;
+  --ui-page: #f1f5f9;
+  --ui-surface: #ffffff;
+  --ui-subtle: #f8fafc;
+
+  --ui-gunmetal: #2b323c;
+  --ui-gunmetal-deep: #11151a;
+  --ui-gunmetal-line: #3d4652;
+
+  --ui-amber: #f59e0b;
+  --ui-amber-hover: #fbb02d;
+  --ui-amber-text: #b45309;
+  --ui-amber-soft: #fffbeb;
+  --ui-amber-line: #fde68a;
+
+  --ui-green: #047857;
+  --ui-green-soft: #ecfdf5;
+  --ui-green-line: #a7f3d0;
+  --ui-red: #b91c1c;
+  --ui-red-soft: #fef2f2;
+  --ui-red-line: #fecaca;
+
+  --ui-radius: 8px;
+  --ui-radius-lg: 12px;
+  --ui-shadow: 0 1px 2px rgba(15, 23, 42, 0.05);
+  --ui-shadow-lg: 0 24px 48px -12px rgba(15, 23, 42, 0.28);
+  --ui-ring: 0 0 0 3px rgba(245, 158, 11, 0.28);
+  --ui-font: "Inter", "Helvetica Neue", Helvetica, Arial, sans-serif;
+  --ui-font-display: "Barlow Semi Condensed", "Arial Narrow", var(--ui-font);
+}
+
+html,
+body {
   margin: 0;
   padding: 0;
   height: 100%;
   width: 100%;
   box-sizing: border-box;
+}
+
+body {
+  font-family: var(--ui-font);
+  color: var(--ui-text);
+  background: var(--ui-page);
+  -webkit-font-smoothing: antialiased;
+}
+
+#root {
+  height: 100%;
+}
+
+button,
+input,
+select,
+textarea {
+  font-family: inherit;
+}
+
+a:focus-visible,
+button:focus-visible {
+  outline: 2px solid var(--ui-amber);
+  outline-offset: 2px;
+}
+
+/* Page header with the cutting-tool drawing */
+.page-banner {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 16px;
+  min-height: 148px;
+  margin-bottom: 24px;
+  padding: 24px 28px;
+  box-sizing: border-box;
+  border-radius: var(--ui-radius-lg);
+  box-shadow: inset 0 -4px 0 var(--ui-amber);
+  background:
+    linear-gradient(
+      90deg,
+      #232a33 var(--fade-from, 34%),
+      rgba(35, 42, 51, 0) var(--fade-to, 72%)
+    ),
+    url("/cnc-banner.webp") right var(--art-right, 0px) center / auto 100% no-repeat,
+    radial-gradient(circle at 78% 20%, #3a4452, rgba(17, 21, 26, 0) 55%),
+    linear-gradient(110deg, #232a33, #0c0f13);
+  color: #ffffff;
+}
+
+/* Moves the drawing clear of buttons on the right */
+.page-banner.with-actions {
+  --art-right: 310px;
+  --fade-from: 24%;
+  --fade-to: 46%;
+}
+
+.page-banner h1 {
+  margin: 0;
+  font-family: var(--ui-font-display);
+  font-size: 34px;
+  font-weight: 700;
+  line-height: 1.1;
+  letter-spacing: 0;
+  color: #ffffff;
+}
+
+.page-banner p {
+  margin: 6px 0 0;
+  font-size: 15px;
+  color: #cbd5e1;
+}
+
+@media (max-width: 768px) {
+  .page-banner {
+    min-height: 104px;
+    padding: 20px;
+    background:
+      linear-gradient(90deg, rgba(43, 50, 60, 0.92) 40%, rgba(43, 50, 60, 0.7)),
+      url("/cnc-banner.webp") right center / auto 100% no-repeat,
+      radial-gradient(circle at 78% 20%, #3a4452, rgba(17, 21, 26, 0) 55%),
+    linear-gradient(110deg, #232a33, #0c0f13);
+  }
+
+  .page-banner h1 {
+    font-size: 28px;
+  }
+}
+
+.loading-screen {
+  padding: 80px 20px;
+  text-align: center;
+  color: var(--ui-muted);
+  font-size: 15px;
+}
+
+.spin-anim {
+  animation: ui-spin 0.9s linear infinite;
+}
+
+@keyframes ui-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-delay: 0s !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
 }

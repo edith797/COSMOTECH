@@ -78,10 +78,10 @@ export default function UserManagement() {
 
   return (
     <div className={styles.container}>
-      <div className={styles.header}>
+      <div className="page-banner">
         <div>
-          <h1 className={styles.title}>Employee Management</h1>
-          <p className={styles.subtitle}>
+          <h1>Employee Management</h1>
+          <p>
             Manage system access and employee details
           </p>
         </div>
@@ -171,11 +171,13 @@ export default function UserManagement() {
               <tbody>
                 {users.map((u) => (
                   <tr key={u.id}>
-                    <td className={styles.nameCell}>
-                      <div className={styles.avatar}>
-                        {u.full_name.charAt(0).toUpperCase()}
+                    <td>
+                      <div className={styles.nameCell}>
+                        <div className={styles.avatar}>
+                          {u.full_name.charAt(0).toUpperCase()}
+                        </div>
+                        {u.full_name}
                       </div>
-                      {u.full_name}
                     </td>
                     <td>{u.email}</td>
                     <td>

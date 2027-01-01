@@ -35,7 +35,7 @@ export default function MyQuotations() {
         const { data, error } = await supabase
           .from("quotations")
           .select(
-            "id, quotation_number, quotation_date, total_amount, status, is_latest, revision_no",
+            "id, quotation_number, quotation_date, total_amount, status, is_latest, revision_no, companies(company_name)",
           )
           .eq("created_by", user.id) // Only your quotes
           .order("created_at", { ascending: false }); // Newest first
@@ -112,6 +112,7 @@ export default function MyQuotations() {
               <thead>
                 <tr>
                   <th className={styles.th}>Quote No</th>
+                  <th className={styles.th}>Company</th>
                   <th className={styles.th}>Date</th>
                   <th className={styles.th}>Status</th>
                   <th className={`${styles.th} ${styles.num}`}>Total</th>
@@ -188,6 +189,9 @@ export default function MyQuotations() {
                           )}
                         </div>
                       </td>
+                      <td className={styles.td}>
+                        {q.companies?.company_name || "Unknown"}
+                      </td>
                       <td className={styles.td} style={{ color: "#64748b" }}>
                         {new Date(q.quotation_date).toLocaleDateString("en-IN")}
                       </td>
@@ -261,7 +265,7 @@ export default function MyQuotations() {
                   ))
                 ) : (
                   <tr>
-                    <td colSpan="5">
+                    <td colSpan="6">
                       <div className={styles.emptyState}>
                         No quotations found.
                       </div>
